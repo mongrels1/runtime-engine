@@ -9,3 +9,5 @@ created_at,ticker,strategy,trade_state,status,recommendation,expiration,dte,esti
 2026-05-23 10:00:04,SPY,,BLOCKED,BLOCKED,SKIP TRADE — time filter,,,,,,,,,,,,,50% profit target / 2x stop / exit before 21 DTE
 2026-05-23 11:12:33,SPY,CALL DEBIT SPREAD,OPEN_CANDIDATE,APPROVED,REVIEW FOR MANUAL SCHWAB EXECUTION,2026-06-26,34,,0.47,47.0,53.0,4,,,,,,50% profit target / 2x stop / exit before 21 DTE
 2026-05-23 11:35:27,SPY,CALL DEBIT SPREAD,OPEN_CANDIDATE,APPROVED,REVIEW FOR MANUAL SCHWAB EXECUTION,2026-06-26,34,,0.47,47.0,53.0,4,,,,,,50% profit target / 2x stop / exit before 21 DTE
+2026-05-24 10:22:00,SPY,,BLOCKED,BLOCKED,SKIP TRADE — time filter,,,,,,,,,,,,,50% profit target / 2x stop / exit before 21 DTE
+2026-05-24 11:02:55,SPY,CALL DEBIT SPREAD,OPEN_CANDIDATE,APPROVED,REVIEW FOR MANUAL SCHWAB EXECUTION,2026-06-26,33,,0.47,47.0,53.0,4,,,,,,50% profit target / 2x stop / exit before 21 DTE
