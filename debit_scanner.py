@@ -1,6 +1,7 @@
 import yfinance as yf
 from datetime import datetime
 from config import SPREAD_WIDTHS_TO_TEST
+from liquidity_filter import liquidity_is_acceptable
 
 
 MIN_DISTANCE_FROM_PRICE = 5
@@ -153,12 +154,20 @@ def find_call_debit_spread(ticker="SPY", spread_width=None, max_risk_allowed=Non
                 last_debit_search_summary["rejected_for_delta"] += 1
                 continue
 
+            if not liquidity_is_acceptable(long_call):
+                last_debit_search_summary["rejected_for_liquidity"] += 1
+                continue
+
             short_calls = calls[calls["strike"] == short_call_strike]
 
             if short_calls.empty:
                 continue
 
             short_call = short_calls.iloc[0]
+
+            if not liquidity_is_acceptable(short_call):
+                last_debit_search_summary["rejected_for_liquidity"] += 1
+                continue
 
             long_mid = get_mid_price(long_call)
             short_mid = get_mid_price(short_call)
@@ -237,12 +246,20 @@ def find_put_debit_spread(ticker="SPY", spread_width=None, max_risk_allowed=None
                 last_debit_search_summary["rejected_for_delta"] += 1
                 continue
 
+            if not liquidity_is_acceptable(long_put):
+                last_debit_search_summary["rejected_for_liquidity"] += 1
+                continue
+
             short_puts = puts[puts["strike"] == short_put_strike]
 
             if short_puts.empty:
                 continue
 
             short_put = short_puts.iloc[0]
+
+            if not liquidity_is_acceptable(short_put):
+                last_debit_search_summary["rejected_for_liquidity"] += 1
+                continue
 
             long_mid = get_mid_price(long_put)
             short_mid = get_mid_price(short_put)
