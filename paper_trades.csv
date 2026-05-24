@@ -1,5 +1,6 @@
 created_at,ticker,strategy,status,entry_dte,current_dte,estimated_credit,estimated_debit,estimated_max_loss,estimated_max_profit,contracts_allowed,entry_value,current_value,profit_target_percent,stop_loss_multiple,exit_before_dte,paper_state,exit_reason,realized_pnl,closed_at
-2026-05-23 11:12:33,SPY,CALL DEBIT SPREAD,OPEN,34,33,,0.47,47.0,53.0,4,0.47,0.48,50,2,21,ACTIVE,,,
+2026-05-23 11:12:33,SPY,CALL DEBIT SPREAD,CLOSED,34,33,,0.47,47.0,53.0,4,0.47,0.48,50,2,21,CLOSED,FORCED TEST CLOSE,25,2026-05-24 11:50:52
 2026-05-23 11:35:27,SPY,CALL DEBIT SPREAD,OPEN,34,33,,0.47,47.0,53.0,4,0.47,0.48,50,2,21,ACTIVE,,,
 2026-05-24 11:02:55,SPY,CALL DEBIT SPREAD,OPEN,33,33,,0.47,47.0,53.0,4,0.47,0.47,50,2,21,ACTIVE,,,
 2026-05-24 11:41:33,SPY,CALL DEBIT SPREAD,OPEN,33,33,,0.47,47.0,53.0,4,0.47,0.47,50,2,21,ACTIVE,,,
+2026-05-24 12:02:34,SPY,CALL DEBIT SPREAD,OPEN,33,33,,0.47,47.0,53.0,4,0.47,0.47,50,2,21,ACTIVE,,,

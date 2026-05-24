@@ -1,6 +1,6 @@
 created_at,ticker,strategy,trade_state,status,recommendation,expiration,dte,estimated_credit,estimated_debit,estimated_max_loss,estimated_max_profit,contracts_allowed,entry_price,exit_price,closed_at,realized_pnl,outcome,management_rule
 2026-05-23 08:26:02,SPY,CALL DEBIT SPREAD,CLOSED,APPROVED,REVIEW FOR MANUAL SCHWAB EXECUTION,2026-06-26,34,,0.47,47.0,53.0,4,,,2026-05-23 08:34:09,25,WIN,50% profit target / 2x stop / exit before 21 DTE
-2026-05-23 08:28:46,SPY,CALL DEBIT SPREAD,OPEN_CANDIDATE,APPROVED,REVIEW FOR MANUAL SCHWAB EXECUTION,2026-06-26,34,,0.47,47.0,53.0,4,,,,,,50% profit target / 2x stop / exit before 21 DTE
+2026-05-23 08:28:46,SPY,CALL DEBIT SPREAD,CLOSED,APPROVED,REVIEW FOR MANUAL SCHWAB EXECUTION,2026-06-26,34,,0.47,47.0,53.0,4,,,2026-05-24 11:50:52,25,WIN,50% profit target / 2x stop / exit before 21 DTE
 2026-05-23 08:34:25,SPY,CALL DEBIT SPREAD,OPEN_CANDIDATE,APPROVED,REVIEW FOR MANUAL SCHWAB EXECUTION,2026-06-26,34,,0.47,47.0,53.0,4,,,,,,50% profit target / 2x stop / exit before 21 DTE
 2026-05-23 08:47:54,SPY,,BLOCKED,BLOCKED,SKIP TRADE — time filter,,,,,,,,,,,,,50% profit target / 2x stop / exit before 21 DTE
 2026-05-23 09:06:18,SPY,,BLOCKED,BLOCKED,SKIP TRADE — time filter,,,,,,,,,,,,,50% profit target / 2x stop / exit before 21 DTE
@@ -12,3 +12,4 @@ created_at,ticker,strategy,trade_state,status,recommendation,expiration,dte,esti
 2026-05-24 10:22:00,SPY,,BLOCKED,BLOCKED,SKIP TRADE — time filter,,,,,,,,,,,,,50% profit target / 2x stop / exit before 21 DTE
 2026-05-24 11:02:55,SPY,CALL DEBIT SPREAD,OPEN_CANDIDATE,APPROVED,REVIEW FOR MANUAL SCHWAB EXECUTION,2026-06-26,33,,0.47,47.0,53.0,4,,,,,,50% profit target / 2x stop / exit before 21 DTE
 2026-05-24 11:41:33,SPY,CALL DEBIT SPREAD,OPEN_CANDIDATE,APPROVED,REVIEW FOR MANUAL SCHWAB EXECUTION,2026-06-26,33,,0.47,47.0,53.0,4,,,,,,50% profit target / 2x stop / exit before 21 DTE
+2026-05-24 12:02:34,SPY,CALL DEBIT SPREAD,OPEN_CANDIDATE,APPROVED,REVIEW FOR MANUAL SCHWAB EXECUTION,2026-06-26,33,,0.47,47.0,53.0,4,,,,,,50% profit target / 2x stop / exit before 21 DTE
