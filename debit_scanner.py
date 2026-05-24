@@ -1,13 +1,11 @@
 import yfinance as yf
 from datetime import datetime
 from config import SPREAD_WIDTHS_TO_TEST
-from liquidity_filter import liquidity_is_acceptable
-
+from liquidity_filter import score_option_row, liquidity_is_acceptable
 
 MIN_DISTANCE_FROM_PRICE = 5
 MAX_BID_ASK_SPREAD = 0.15
 MAX_DEBIT = 2.00
-
 TARGET_DELTA_MIN = 0.25
 TARGET_DELTA_MAX = 0.40
 
@@ -39,7 +37,6 @@ def get_debit_search_summary():
 
 def update_best_rejected_candidate(candidate):
     best = last_debit_search_summary["best_rejected_candidate"]
-
     if best is None or candidate["estimated_max_loss"] < best["estimated_max_loss"]:
         last_debit_search_summary["best_rejected_candidate"] = candidate
 
@@ -51,7 +48,6 @@ def get_target_expiration(ticker="SPY", min_dte=30, max_dte=45):
     for exp in stock.options:
         exp_date = datetime.strptime(exp, "%Y-%m-%d").date()
         dte = (exp_date - today).days
-
         if min_dte <= dte <= max_dte:
             return exp, dte
 
@@ -61,16 +57,13 @@ def get_target_expiration(ticker="SPY", min_dte=30, max_dte=45):
 def get_mid_price(row):
     bid = float(row.get("bid", 0))
     ask = float(row.get("ask", 0))
-
     if bid <= 0 or ask <= 0:
         return None
-
     return round((bid + ask) / 2, 2)
 
 
 def approximate_delta(current_price, strike):
     distance_percent = abs(current_price - strike) / current_price
-
     if distance_percent <= 0.01:
         return 0.50
     if distance_percent <= 0.02:
@@ -79,7 +72,6 @@ def approximate_delta(current_price, strike):
         return 0.25
     if distance_percent <= 0.05:
         return 0.15
-
     return 0.05
 
 
@@ -89,10 +81,8 @@ def delta_is_valid(delta_value):
 
 def get_current_price(stock):
     history = stock.history(period="1d")
-
     if history.empty:
         return None
-
     return float(history["Close"].iloc[-1])
 
 
@@ -110,9 +100,7 @@ def validate_debit_candidate(candidate, max_risk_allowed):
 
     if max_risk_allowed is not None and max_risk > max_risk_allowed:
         last_debit_search_summary["rejected_for_risk"] += 1
-        candidate["rejection_reason"] = (
-            f"RISK TOO HIGH: {max_risk} > {max_risk_allowed}"
-        )
+        candidate["rejection_reason"] = f"RISK TOO HIGH: {max_risk} > {max_risk_allowed}"
         update_best_rejected_candidate(candidate)
         return False
 
@@ -135,7 +123,6 @@ def find_call_debit_spread(ticker="SPY", spread_width=None, max_risk_allowed=Non
 
     chain = stock.option_chain(expiration)
     calls = chain.calls.copy()
-
     calls = calls[calls["strike"] >= current_price + MIN_DISTANCE_FROM_PRICE]
     calls = calls.sort_values("strike", ascending=True)
 
@@ -147,25 +134,26 @@ def find_call_debit_spread(ticker="SPY", spread_width=None, max_risk_allowed=Non
 
             long_call_strike = float(long_call["strike"])
             short_call_strike = long_call_strike + width
-
             estimated_call_delta = approximate_delta(current_price, long_call_strike)
 
             if not delta_is_valid(estimated_call_delta):
                 last_debit_search_summary["rejected_for_delta"] += 1
                 continue
 
-            if not liquidity_is_acceptable(long_call):
+            long_liquidity = score_option_row(long_call, ticker)
+
+            if not liquidity_is_acceptable(long_call, ticker):
                 last_debit_search_summary["rejected_for_liquidity"] += 1
                 continue
 
             short_calls = calls[calls["strike"] == short_call_strike]
-
             if short_calls.empty:
                 continue
 
             short_call = short_calls.iloc[0]
+            short_liquidity = score_option_row(short_call, ticker)
 
-            if not liquidity_is_acceptable(short_call):
+            if not liquidity_is_acceptable(short_call, ticker):
                 last_debit_search_summary["rejected_for_liquidity"] += 1
                 continue
 
@@ -175,10 +163,7 @@ def find_call_debit_spread(ticker="SPY", spread_width=None, max_risk_allowed=Non
             if long_mid is None or short_mid is None:
                 continue
 
-            bid_ask_spread = round(
-                float(long_call["ask"]) - float(long_call["bid"]),
-                2
-            )
+            bid_ask_spread = round(float(long_call["ask"]) - float(long_call["bid"]), 2)
 
             if bid_ask_spread > MAX_BID_ASK_SPREAD:
                 last_debit_search_summary["rejected_for_liquidity"] += 1
@@ -201,7 +186,9 @@ def find_call_debit_spread(ticker="SPY", spread_width=None, max_risk_allowed=Non
                 "estimated_max_profit": max_profit,
                 "spread_width": width,
                 "call_bid_ask_spread": bid_ask_spread,
-                "search_mode": "CALL DEBIT LOW-IV SEARCH",
+                "long_call_liquidity": long_liquidity,
+                "short_call_liquidity": short_liquidity,
+                "search_mode": "CALL DEBIT LOW-IV LIQUIDITY SEARCH",
                 "instruction": "Review manually in Schwab before placing.",
             }
 
@@ -227,7 +214,6 @@ def find_put_debit_spread(ticker="SPY", spread_width=None, max_risk_allowed=None
 
     chain = stock.option_chain(expiration)
     puts = chain.puts.copy()
-
     puts = puts[puts["strike"] <= current_price - MIN_DISTANCE_FROM_PRICE]
     puts = puts.sort_values("strike", ascending=False)
 
@@ -239,25 +225,26 @@ def find_put_debit_spread(ticker="SPY", spread_width=None, max_risk_allowed=None
 
             long_put_strike = float(long_put["strike"])
             short_put_strike = long_put_strike - width
-
             estimated_put_delta = approximate_delta(current_price, long_put_strike)
 
             if not delta_is_valid(estimated_put_delta):
                 last_debit_search_summary["rejected_for_delta"] += 1
                 continue
 
-            if not liquidity_is_acceptable(long_put):
+            long_liquidity = score_option_row(long_put, ticker)
+
+            if not liquidity_is_acceptable(long_put, ticker):
                 last_debit_search_summary["rejected_for_liquidity"] += 1
                 continue
 
             short_puts = puts[puts["strike"] == short_put_strike]
-
             if short_puts.empty:
                 continue
 
             short_put = short_puts.iloc[0]
+            short_liquidity = score_option_row(short_put, ticker)
 
-            if not liquidity_is_acceptable(short_put):
+            if not liquidity_is_acceptable(short_put, ticker):
                 last_debit_search_summary["rejected_for_liquidity"] += 1
                 continue
 
@@ -267,10 +254,7 @@ def find_put_debit_spread(ticker="SPY", spread_width=None, max_risk_allowed=None
             if long_mid is None or short_mid is None:
                 continue
 
-            bid_ask_spread = round(
-                float(long_put["ask"]) - float(long_put["bid"]),
-                2
-            )
+            bid_ask_spread = round(float(long_put["ask"]) - float(long_put["bid"]), 2)
 
             if bid_ask_spread > MAX_BID_ASK_SPREAD:
                 last_debit_search_summary["rejected_for_liquidity"] += 1
@@ -293,7 +277,9 @@ def find_put_debit_spread(ticker="SPY", spread_width=None, max_risk_allowed=None
                 "estimated_max_profit": max_profit,
                 "spread_width": width,
                 "put_bid_ask_spread": bid_ask_spread,
-                "search_mode": "PUT DEBIT LOW-IV SEARCH",
+                "long_put_liquidity": long_liquidity,
+                "short_put_liquidity": short_liquidity,
+                "search_mode": "PUT DEBIT LOW-IV LIQUIDITY SEARCH",
                 "instruction": "Review manually in Schwab before placing.",
             }
 
