@@ -1,2 +1,5 @@
 __pycache__/
 *.pyc
+
+# Keep personal paper-trade / journal logs out of the public repo
+*.csv
